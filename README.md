@@ -68,4 +68,10 @@ with YouTube using a TV code to control playback remotely.
 - [User guide](docs/usage.md): settings, phone pairing, and private browsing.
 - [Development](docs/development.md): build from source, run locally, and test.
 
-[Changelog](CHANGELOG.md) · [Privacy Policy](PRIVACY.md) · [Support](https://github.com/rafalczajka/yt-smart-tv/issues/new/choose)
+---
+
+<p align="center">
+  <a href="CHANGELOG.md">Changelog</a> &middot;
+  <a href="PRIVACY.md">Privacy Policy</a> &middot;
+  <a href="https://github.com/rafalczajka/yt-smart-tv/issues/new/choose">Support</a>
+</p>
