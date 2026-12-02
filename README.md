@@ -59,7 +59,7 @@ with YouTube using a TV code to control playback remotely.
 ## Quick Start
 
 1. Open a YouTube video.
-2. Click **Smart TV** in the sidebar or the TV button next to fullscreen.
+2. Click the **Smart TV** button next to the fullscreen button in the video player.
 3. To exit TV mode, press `Esc` until you reach the exit screen, or hold it for 3 seconds to close TV mode directly.
 
 ## Documentation
