@@ -152,11 +152,13 @@ function addSmartTvButton(buttonId: string, target: Element, mini = false): bool
   if (document.getElementById(buttonId)) return true;
   if (target.children.length < 1) return false;
 
-  const anchor = target.querySelector(':has(#endpoint[title*="shorts" i]) + *');
+  const shorts = target.querySelector(
+    ':scope > :has(#endpoint:is([href="/shorts"], [href^="/shorts/"], [title*="shorts" i], [aria-label="Shorts" i]))'
+  );
 
   const component = mount(SmartTvButton, {
     target,
-    anchor: anchor ?? undefined,
+    anchor: shorts?.nextElementSibling ?? undefined,
     props: {
       id: buttonId,
       mini,

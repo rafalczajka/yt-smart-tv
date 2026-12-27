@@ -1,15 +1,23 @@
 <script lang="ts">
-  import { type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     id?: string;
     mini?: boolean;
     onclick?: () => void;
-    label?: string;
-    children?: Snippet;
+    label: string;
+    children: Snippet;
   }
 
-  let { id, mini, onclick, label, children }: Props = $props();
+  let { id, mini = false, onclick, label, children }: Props = $props();
+
+  const entryClass = $derived(mini ? 'ytd-mini-guide-entry-renderer' : 'ytd-guide-entry-renderer');
+
+  function updateHoverLightPosition(event: PointerEvent & { currentTarget: HTMLSpanElement }) {
+    const { style } = event.currentTarget;
+    style.setProperty('--light-x', `${event.offsetX}px`);
+    style.setProperty('--light-y', `${event.offsetY}px`);
+  }
 </script>
 
 <div
@@ -20,54 +28,85 @@
 >
   <button
     id="endpoint"
-    class={`yt-simple-endpoint ${mini ? 'smart-tv-mini-button ytd-mini-guide-entry-renderer' : 'smart-tv-button ytd-guide-entry-renderer'}`}
+    class={['yt-simple-endpoint', mini ? 'smart-tv-mini-button' : 'smart-tv-button', entryClass]}
     type="button"
     title={label}
     aria-label={label}
     {onclick}
   >
-    <div
-      class={`guide-icon ${mini ? 'ytd-mini-guide-entry-renderer' : 'ytd-guide-entry-renderer'}`}
-    >
+    <div class={['guide-icon', entryClass]}>
       <span class="yt-icon-shape yt-icon yt-spec-icon-shape">
-        {@render children?.()}
+        {@render children()}
       </span>
     </div>
-    <span class={`title ${mini ? 'ytd-mini-guide-entry-renderer' : 'ytd-guide-entry-renderer'}`}>
-      {label}
+    <span class={['title', entryClass]}>{label}</span>
+    <span
+      class="feedback ytLightTouchFeedbackShapeHost"
+      aria-hidden="true"
+      onpointermove={updateHoverLightPosition}
+    >
+      <span class="ytLightTouchFeedbackShapeHoverLight"></span>
     </span>
   </button>
 </div>
 
 <style lang="scss">
-  .smart-tv-mini-guide {
-    --ytstv-mini-guide-hover-color: rgba(0, 0, 0, 0.05);
-
-    border-radius: 10px;
-
-    &:hover,
-    &:focus {
-      background-color: var(--ytstv-mini-guide-hover-color);
-      outline: none;
-    }
-  }
-
-  :global(html[dark]) .smart-tv-mini-guide {
-    --ytstv-mini-guide-hover-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .container {
-    width: calc(100% - 12px);
-  }
-
   button {
+    --ytstv-guide-hover-color: rgba(0, 0, 0, 0.05);
+
     background: transparent;
     color: inherit;
     border: none;
     font: inherit;
     cursor: pointer;
-    outline: inherit;
     width: 100%;
+    position: relative;
+  }
+
+  :global(html[dark]) button {
+    --ytstv-guide-hover-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .guide-icon {
+    display: flex;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  // Override YouTube's #endpoint rules that suppress the keyboard focus ring.
+  button#endpoint.yt-simple-endpoint:focus-visible {
+    outline: 1px auto;
+    outline-color: -webkit-focus-ring-color;
+    outline-offset: 0;
+
+    &:not(:hover) {
+      background-color: transparent;
+    }
+
+    &.smart-tv-mini-button {
+      outline-offset: 1px;
+    }
+  }
+
+  .feedback {
+    display: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+
+    .ytLightTouchFeedbackShapeHoverLight {
+      pointer-events: none;
+      width: 100px;
+      height: 100px;
+      left: var(--light-x, 50%);
+      top: var(--light-y, 50%);
+    }
+  }
+
+  .container {
+    width: calc(100% - 12px);
   }
 
   .smart-tv-button {
@@ -78,12 +117,98 @@
     }
   }
 
+  // The full guide exposes layout flags on neighboring entries, not on the list.
+  :global(#items:has(> ytd-guide-entry-renderer[brand-style])) .smart-tv-button {
+    border-radius: 9999px;
+
+    &:hover,
+    &:focus {
+      background-color: transparent;
+    }
+
+    .feedback {
+      display: block;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--ytstv-guide-hover-color);
+        opacity: 0;
+        transition: opacity 400ms cubic-bezier(0.25, 1, 0.8, 1);
+      }
+    }
+
+    &:hover .feedback::before {
+      opacity: 1;
+    }
+  }
+
   .smart-tv-mini-button {
     padding: 16px 0 14px;
-    outline: 0;
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
+    &:hover {
+      background-color: var(--ytstv-guide-hover-color);
+    }
+  }
+
+  :global(ytd-mini-guide-renderer[no-labels]) .smart-tv-mini-button {
+    .title {
+      display: none;
+    }
+
+    .guide-icon {
+      margin: 0;
+    }
+  }
+
+  :global(ytd-mini-guide-renderer[rail]) .smart-tv-mini-button {
+    height: 40px;
+    padding: 0;
+    border-radius: 9999px;
+
+    .feedback {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(#items:has(> ytd-guide-entry-renderer[hover-grow])) .smart-tv-button {
+      $hover-scale: 1.03;
+
+      --icon-center: var(--ytd-guide-entry-icon-center, 24px);
+      transform-origin: var(--icon-center) center;
+
+      &,
+      .guide-icon,
+      .feedback {
+        transition: scale 100ms cubic-bezier(0.4, 0, 0, 1);
+      }
+
+      .feedback {
+        transition-property: translate;
+      }
+
+      &:hover .guide-icon {
+        scale: 1.06;
+        transition-duration: 150ms;
+      }
+
+      &:hover:not(:active) {
+        scale: $hover-scale;
+        transition-duration: 150ms;
+
+        .feedback {
+          // Keep the background centered while the button scales around the icon.
+          translate: calc((var(--icon-center) - 50%) * ($hover-scale - 1) / $hover-scale) 0;
+          transition-duration: 150ms;
+        }
+      }
+    }
   }
 </style>
