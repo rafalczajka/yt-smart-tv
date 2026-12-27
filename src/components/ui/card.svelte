@@ -20,7 +20,7 @@
   }: Props = $props();
 </script>
 
-<label class="card" class:disabled>
+<label class={['card', { disabled }]}>
   <div class="content">
     <div class="title">{title}</div>
     {#if description}

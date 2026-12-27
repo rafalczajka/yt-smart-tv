@@ -14,7 +14,7 @@
   let { title = getExtensionName(), subtitle, size = 'md', children }: Props = $props();
 </script>
 
-<header class="header" class:sm={size === 'sm'}>
+<header class={['header', { sm: size === 'sm' }]}>
   <div class="identity">
     <span class="logo" aria-hidden="true">
       <ExtensionIcon width="1.25em" height="1em" color="#f04452" />
