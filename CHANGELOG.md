@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
+### Changed
+
+- Update the Smart TV button's appearance and hover effects to match YouTube's redesigned sidebar in both expanded and collapsed views.
+
+### Fixed
+
+- Restore the Smart TV button's position immediately after Shorts in the collapsed sidebar.
+- Show a visible focus ring when navigating to the Smart TV button with the keyboard.
+
 ## [1.1.0] - 2026-11-05
 
 ### Changed
