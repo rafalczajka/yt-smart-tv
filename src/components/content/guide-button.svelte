@@ -12,11 +12,15 @@
   let { id, mini = false, onclick, label, children }: Props = $props();
 
   const entryClass = $derived(mini ? 'ytd-mini-guide-entry-renderer' : 'ytd-guide-entry-renderer');
+  let feedback: HTMLSpanElement;
 
-  function updateHoverLightPosition(event: PointerEvent & { currentTarget: HTMLSpanElement }) {
-    const { style } = event.currentTarget;
-    style.setProperty('--light-x', `${event.offsetX}px`);
-    style.setProperty('--light-y', `${event.offsetY}px`);
+  function updateHoverLightPosition({ clientX, clientY }: PointerEvent) {
+    const { left, top, width, height } = feedback.getBoundingClientRect();
+
+    if (!width || !height) return;
+
+    feedback.style.setProperty('--light-x', `${((clientX - left) / width) * 100}%`);
+    feedback.style.setProperty('--light-y', `${((clientY - top) / height) * 100}%`);
   }
 </script>
 
@@ -33,6 +37,7 @@
     title={label}
     aria-label={label}
     {onclick}
+    onpointermove={updateHoverLightPosition}
   >
     <div class={['guide-icon', entryClass]}>
       <span class="yt-icon-shape yt-icon yt-spec-icon-shape">
@@ -40,11 +45,7 @@
       </span>
     </div>
     <span class={['title', entryClass]}>{label}</span>
-    <span
-      class="feedback ytLightTouchFeedbackShapeHost"
-      aria-hidden="true"
-      onpointermove={updateHoverLightPosition}
-    >
+    <span bind:this={feedback} class="feedback ytLightTouchFeedbackShapeHost" aria-hidden="true">
       <span class="ytLightTouchFeedbackShapeHoverLight"></span>
     </span>
   </button>
@@ -61,6 +62,7 @@
     cursor: pointer;
     width: 100%;
     position: relative;
+    contain: paint;
   }
 
   :global(html[dark]) button {
@@ -95,6 +97,7 @@
     inset: 0;
     border-radius: inherit;
     overflow: hidden;
+    pointer-events: none;
 
     .ytLightTouchFeedbackShapeHoverLight {
       pointer-events: none;
@@ -103,6 +106,11 @@
       left: var(--light-x, 50%);
       top: var(--light-y, 50%);
     }
+  }
+
+  // YouTube's hover rule targets the feedback layer, which ignores pointer events.
+  button:hover .ytLightTouchFeedbackShapeHoverLight {
+    opacity: 0.2;
   }
 
   .container {
@@ -183,6 +191,8 @@
 
       --icon-center: var(--ytd-guide-entry-icon-center, 24px);
       transform-origin: var(--icon-center) center;
+      // Allow the centered hover background to extend past the scaled button.
+      overflow-clip-margin: 3px;
 
       &,
       .guide-icon,
